@@ -1,73 +1,64 @@
-# Welcome to your Lovable project
+# CertifyBot
 
-## Project info
+Interactive, client-side web app that walks users through a conversational step-by-step flow to preview and export printable landscape A4 PDF internship certificates with embedded QR codes.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Overview
 
-## How can I edit this code?
+Creating formatted completion certificates manually in slide decks or word processors is repetitive and error-prone. CertifyBot streamlines the process into a guided chat workflow with a live side-by-side preview and instant browser-side PDF export—no backend server, database, or API keys required.
 
-There are several ways of editing your application.
+## Features
 
-**Use Lovable**
+- **Guided conversational workflow:** Deterministic state machine (`welcome` → `internName` → `internshipDomain` → `organizationName` → `startDate` → `endDate` → `signatoryName` → `signatoryDesignation` → `review` → `complete`) implemented in `src/components/ChatInterface.tsx`.
+- **Inline input validation:** Rejects empty values, short names (`< 2` chars), and future completion dates.
+- **Live certificate preview:** `CertificatePreview.tsx` updates in real time as each field is confirmed.
+- **Client-side PDF + QR generation:** Uses `jsPDF` and `qrcode` (`src/utils/certificateGenerator.ts`) to render a landscape A4 certificate with a unique certificate ID and QR code linking to a verification URL pattern (`https://verify.example.com/cert/<id>`).
+- **CI build verification:** GitHub Actions runs `npm ci` and `npm run build` on every push and pull request.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Tech Stack
 
-Changes made via Lovable will be committed automatically to this repo.
+- **Framework:** React 18, TypeScript, Vite 5
+- **UI & Styling:** Tailwind CSS, shadcn/ui (Radix UI), Framer Motion, Lucide Icons
+- **PDF & QR Generation:** `jsPDF`, `qrcode`
+- **CI:** GitHub Actions (Node.js 20)
 
-**Use your preferred IDE**
+## Local Setup
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+### Prerequisites
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- Node.js 20+ and npm
 
-Follow these steps:
+### Install & Run
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+```bash
+git clone https://github.com/spsingh121/certify-bot.git
+cd certify-bot
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Build & Lint
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+```bash
+npm run build
+npm run lint
+```
 
-**Use GitHub Codespaces**
+## Challenges, Tradeoffs & Known Limitations
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- **Purely client-side by design:** All certificate state and PDF generation happen in the browser—zero latency, zero server cost, and no user data leaves the device.
+- **Deterministic chat vs. LLM backend:** Despite the initial app subtitle referencing AI, the current flow uses a predictable local state machine rather than calling an external LLM API. That eliminates API costs and hallucinated fields for formal certificate data.
+- **Placeholder verification endpoint:** Embedded QR codes currently point to `https://verify.example.com/cert/<id>`. Real verification requires wiring a lightweight backend registry or signed token verifier.
+- **Automated tests pending:** Current CI verifies dependency installation and production bundling (`vite build`); unit tests for validation rules and certificate data formatting are planned next.
 
-## What technologies are used for this project?
+## Roadmap
 
-This project is built with:
+- [x] Guided chat workflow with live certificate preview
+- [x] Landscape A4 PDF export with embedded QR codes
+- [x] Clean metadata, single lockfile (`package-lock.json`), MIT license, and GitHub Actions build CI
+- [ ] Add unit tests (Vitest) for conversation flow validation and certificate ID formatting
+- [ ] Add template themes and bulk CSV-to-PDF batch generation
+- [ ] Wire optional backend verification endpoint (or signed URL payload) to replace placeholder QR domain
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## License
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Released under the [MIT License](LICENSE).
